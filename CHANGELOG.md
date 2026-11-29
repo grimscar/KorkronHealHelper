@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1
+
+- **Fixed: the click menu could run off the bottom of the screen.** On the Clicks tab, a long list of spells and ranks (Priests and Druids with many ranks) went past the bottom of the screen, so the last choices (cures, Target them, Open their menu, Nothing) couldn't be picked. The menu now stops at the height of your screen and scrolls with the mouse wheel or its scroll bar.
+- **Fixed: the Spells tab showed only 18 ranks.** It now lists every rank and scrolls when there are more than fit (a level 60 Shaman has 19).
+- **Fixed: a /reload in the middle of a fight could replace your own clicks with the suggested ones** (when the game hid your class at that moment). Your clicks are kept now, and your heals are back on the frames as soon as the fight ends.
+- **Fixed: pressing another spell while casting made the addon miss how much being hit slowed that cast.** It uses that slowdown to decide when your fast heal is needed, and now learns it from those casts too.
+
 ## 0.10.0
 
 - **Priests: Weakened Soul on the frames.** After you shield someone, a violet bar on the shield strip at the top of their frame counts down the 15 seconds before they can be shielded again, under the gold bar of the shield itself. Hover their frame to see the seconds left. The game refuses a shield clicked before then ("Immune"); now you can see when to wait. It only knows your own shields: the game hides another priest's Weakened Soul during a fight. It follows "Show shields" and the shield bar's height.

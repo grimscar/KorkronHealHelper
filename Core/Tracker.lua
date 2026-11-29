@@ -186,7 +186,10 @@ end
 
 for _, event in ipairs({ "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_STOP" }) do
     KH:RegisterEvent(event, function(unit, castGUID)
-        if unit == "player" and casting and event ~= "UNIT_SPELLCAST_STOP" then casting = nil end
+        if unit == "player" and casting and event ~= "UNIT_SPELLCAST_STOP" and KH.Readable(castGUID)
+            and castGUID == casting.castGUID then
+            casting = nil
+        end
     end)
 end
 

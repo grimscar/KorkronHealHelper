@@ -15,7 +15,7 @@ local function S() return KH.db.settings end
 local function Changed() KH:Fire("SETTINGS_UPDATED") end
 
 local COLUMNS = {
-    { title = "Spell", width = 150, justify = "LEFT" },
+    { title = "Spell", width = 128, justify = "LEFT" },
     { title = "Rank", width = 40 },
     { title = "Heals", width = 60 },
     { title = "Seen", width = 70 },
@@ -50,8 +50,15 @@ local function BuildSpells(panel)
 
     local head = RowCells(panel, -40, "KorkronHealHelperFontNormalSmall")
     for i, col in ipairs(COLUMNS) do head[i]:SetText(col.title) end
+    panel.scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    panel.scroll:SetPoint("TOPLEFT", 0, -56)
+    panel.scroll:SetPoint("TOPRIGHT", -UI.SCROLL_BAR, -56)
+    panel.scroll:SetHeight(MAX_ROWS * 16)
+    Style.ScrollBar(panel.scroll)
+    panel.list = CreateFrame("Frame", nil, panel.scroll)
+    panel.scroll:SetScrollChild(panel.list)
     panel.rows = {}
-    for r = 1, MAX_ROWS do panel.rows[r] = RowCells(panel, -40 - r * 16) end
+    for r = 1, MAX_ROWS do panel.rows[r] = RowCells(panel.list, -(r - 1) * 16) end
 
     panel.footer = UI.Text(panel, "KorkronHealHelperFontHighlightSmall", true)
     panel.footer:SetPoint("BOTTOMLEFT", 0, 0)
@@ -60,7 +67,8 @@ end
 
 local function RefreshSpells(panel)
     local ranks = KH.Spells.AllHealRanks()
-    for r = 1, MAX_ROWS do
+    for r = 1, math.max(#ranks, #panel.rows) do
+        panel.rows[r] = panel.rows[r] or RowCells(panel.list, -(r - 1) * 16)
         local cells, info = panel.rows[r], ranks[r]
         for _, fs in ipairs(cells) do fs:SetText("") end
         if info then
@@ -80,6 +88,8 @@ local function RefreshSpells(panel)
     if #ranks == 0 then
         panel.rows[1][1]:SetText("|cff808080No heals found for your class yet.|r")
     end
+    panel.list:SetSize(panel.scroll:GetWidth(), math.max(#ranks, MAX_ROWS) * 16)
+    panel.scroll.ScrollBar:SetShown(#ranks > MAX_ROWS)
     local cleanses = {}
     for name in pairs(KH.Spells.cleanses) do cleanses[#cleanses + 1] = name end
     table.sort(cleanses)

@@ -33,7 +33,7 @@ end
 function Bindings.Get()
     local char = KH.char
     local data, classTag = KH.ClassData.ForPlayer()
-    if char.class ~= classTag then
+    if classTag and char.class ~= classTag then
         char.class = classTag
         char.bindings = {}
         for key, b in pairs(data and data.defaults or { ["3"] = { action = "target" } }) do

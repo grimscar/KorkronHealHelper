@@ -176,7 +176,11 @@ local function BuildInfo(name, def, rank, id, subName)
 end
 
 function Spells.Scan()
-    local data = ClassData.ForPlayer()
+    local data, classTag = ClassData.ForPlayer()
+    if not classTag then
+        if InCombatLockdown() then KH:OutOfCombat("spellScan", Spells.Scan) end
+        return
+    end
     Spells.heals, Spells.cleanses, Spells.others, Spells.dispels, Spells.byID = {}, {}, {}, {}, {}
     Spells.res = nil
     Spells.bonus = BonusHealing() or Spells.bonus

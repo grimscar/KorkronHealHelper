@@ -104,6 +104,7 @@ end
 local menu
 local MENU_ROW = 18
 local MENU_PAD = 6
+UI.SCROLL_BAR = 22
 
 local function BuildMenu()
     menu = CreateFrame("Frame", "KorkronHealHelperDropDownMenu", UIParent, "BackdropTemplate")
@@ -111,6 +112,11 @@ local function BuildMenu()
     menu:SetClampedToScreen(true)
     menu:EnableMouse(true)
     Style.Panel(menu)
+    menu.scroll = CreateFrame("ScrollFrame", "KorkronHealHelperDropDownMenuScroll", menu, "UIPanelScrollFrameTemplate")
+    menu.scroll:SetPoint("TOPLEFT", MENU_PAD, -MENU_PAD)
+    Style.ScrollBar(menu.scroll)
+    menu.list = CreateFrame("Frame", nil, menu.scroll)
+    menu.scroll:SetScrollChild(menu.list)
     menu.buttons = {}
     menu:Hide()
     tinsert(UISpecialFrames, "KorkronHealHelperDropDownMenu")
@@ -119,10 +125,10 @@ end
 local function MenuButton(i)
     local btn = menu.buttons[i]
     if btn then return btn end
-    btn = CreateFrame("Button", nil, menu)
+    btn = CreateFrame("Button", nil, menu.list)
     btn:SetHeight(MENU_ROW)
-    btn:SetPoint("TOPLEFT", MENU_PAD, -MENU_PAD - (i - 1) * MENU_ROW)
-    btn:SetPoint("RIGHT", menu, "RIGHT", -MENU_PAD, 0)
+    btn:SetPoint("TOPLEFT", 0, -(i - 1) * MENU_ROW)
+    btn:SetPoint("RIGHT", menu.list, "RIGHT", 0, 0)
     local gold = Style.COLOR.gold
     btn.hl = btn:CreateTexture(nil, "HIGHLIGHT")
     btn.hl:SetAllPoints()
@@ -169,9 +175,16 @@ function UI.ShowMenu(anchor, options, onPick, width)
         btn:Show()
     end
     for i = #options + 1, #menu.buttons do menu.buttons[i]:Hide() end
+    local w = width or math.max(160, anchor:GetWidth())
+    local rows = math.min(#options, math.floor((UIParent:GetHeight() - MENU_PAD * 2) / MENU_ROW))
+    local bar = rows < #options and UI.SCROLL_BAR or 0
+    menu.list:SetSize(w, #options * MENU_ROW)
+    menu.scroll:SetPoint("BOTTOMRIGHT", -MENU_PAD - bar, MENU_PAD)
+    menu.scroll.ScrollBar:SetShown(bar > 0)
+    menu.scroll:SetVerticalScroll(0)
     menu:ClearAllPoints()
     menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
-    menu:SetSize((width or math.max(160, anchor:GetWidth())) + MENU_PAD * 2, #options * MENU_ROW + MENU_PAD * 2)
+    menu:SetSize(w + MENU_PAD * 2 + bar, rows * MENU_ROW + MENU_PAD * 2)
     menu:Show()
     menu:Raise()
 end
