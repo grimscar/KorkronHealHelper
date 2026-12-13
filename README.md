@@ -44,6 +44,7 @@ One frame per group member: you alone (when "Show my frame when solo" is on), yo
 ## Layout
 
 - **Edit mode** (`/khh edit`): drag the edges or corners of the box over the frames to resize them, and the middle to move them. Without a group you get five preview frames. Out of combat only.
+- **Raid groups apart or together.** All raid groups start as one block that moves as one. In edit mode each group has a gold **Group** tab: drag it away to move that group on its own, and drop it on other frames to join them again. Groups that share a block move together and line up in group order. So groups 1-3 can sit in one place and 4-6 in another: drag group 4 out, then drop 5 and 6 onto it. A block dropped close to another one lines up beside it or under it (magnetic edges) but still moves on its own. Each block has its own red drag bar. **Raid preview** fills all 8 groups so you can set this up without a raid, and **Join all groups** (or `/khh reset`) puts them back together. A party counts as group 1, so it shows wherever group 1 is.
 - **The Layout tab** (`/khh layout`):
   - frame width, height and scale;
   - gaps between frames;
@@ -89,10 +90,10 @@ Thanks for helping! Play a healer (any level), then:
 - `/khh clicks`: set up click-casting
 - `/khh measured clear`: forget the heal sizes learned from your casts
 - `/khh lock` / `/khh unlock`: lock or move the frames
-- `/khh edit`: edit mode (resize the frames with the mouse)
+- `/khh edit`: edit mode (resize the frames with the mouse, move raid groups apart or together)
 - `/khh layout`: sizes, bars and text
 - `/khh frames`: show or hide the frames
-- `/khh reset`: move the frames back to their starting spot
+- `/khh reset`: move the frames back to their starting spot, with the raid groups together
 - `/khh selfcast off`: turn off the game's Auto Self Cast
 - `/khh selfcastkey off`: turn off the game's Self Cast key (`on` sets it back to Alt)
 - `/khh probe`: a report of what the game is hiding right now, to send to the addon author

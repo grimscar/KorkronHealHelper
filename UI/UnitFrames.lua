@@ -4,9 +4,12 @@ local Frames = {}
 KH.Frames = Frames
 
 Frames.buttons = {}
+Frames.blocks, Frames.groups = {}, {}
 local MAX_BUTTONS = 40
+local MAX_BLOCKS = 8
 local byUnit = {}
 local anchor
+local anchors = {}
 local version = 0
 local options
 
@@ -911,6 +914,10 @@ end
 
 function Frames.GroupUnits()
     local list = {}
+    if Frames.editing and Frames.preview == "raid" then
+        for i = 1, MAX_BUTTONS do list[i] = { unit = "player", group = math.ceil(i / 5) } end
+        return list
+    end
     if IsInRaid() then
         for i = 1, MAX_BUTTONS do
             local _, _, subgroup = GetRaidRosterInfo(i)
@@ -936,24 +943,61 @@ function Frames.GroupUnits()
     return list
 end
 
+function Frames.BlockOf(group)
+    return S().frames.blockOf[group] or 1
+end
+
+function Frames.BlockPosition(block)
+    local f = S().frames
+    local p = block ~= 1 and f.blockPos[block] or f
+    return p.point, p.x, p.y
+end
+
+function Frames.SetBlockPosition(block, point, x, y)
+    local f = S().frames
+    if block == 1 then
+        f.point, f.x, f.y = point, x, y
+    else
+        f.blockPos[block] = { point = point, x = x, y = y }
+    end
+end
+
+local function GridSpot(blocks, entry, f)
+    local k = Frames.BlockOf(entry.group)
+    local block = blocks[k]
+    if not block then
+        block = { cols = 0, rows = 0, col = 0 }
+        blocks[k] = block
+    end
+    if entry.group ~= block.group then block.col, block.row, block.group = block.col + 1, 0, entry.group end
+    block.row = block.row + 1
+    local x, y = block.col, block.row
+    if f.groupsAs == "rows" then x, y = y, x end
+    block.cols, block.rows = math.max(block.cols, x), math.max(block.rows, y)
+    return k, (x - 1) * (f.width + f.spacingX), (y - 1) * (f.height + f.spacingY)
+end
+
+local function ShowHandles()
+    local f = S().frames
+    for k, a in ipairs(anchors) do
+        a.handle:SetShown(not f.locked and f.enabled and Frames.blocks[k] ~= nil)
+    end
+end
+
 local function Assign()
     if not anchor then return end
     local f = S().frames
     local list = f.enabled and Frames.GroupUnits() or {}
-    local col, row, lastGroup = 0, 0, nil
-    local cols, rows = 0, 0
+    local blocks, groups = {}, {}
     local sig = KH.Bindings.Signature()
     for i, b in ipairs(Frames.buttons) do
         local entry = list[i]
         if entry then
-            if entry.group ~= lastGroup then col, row, lastGroup = col + 1, 0, entry.group end
-            row = row + 1
-            local x, y = col, row
-            if f.groupsAs == "rows" then x, y = row, col end
-            cols, rows = math.max(cols, x), math.max(rows, y)
+            local k, x, y = GridSpot(blocks, entry, f)
+            groups[entry.group] = groups[entry.group] or { block = k, button = b, x = x, y = y }
             b:SetSize(f.width, f.height)
             b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", anchor, "TOPLEFT", (x - 1) * (f.width + f.spacingX), -(y - 1) * (f.height + f.spacingY))
+            b:SetPoint("TOPLEFT", anchors[k], "TOPLEFT", x, -y)
             Frames.LayoutElements(b)
             b:SetAttribute("unit", entry.unit)
             KH.Bindings.ApplyTo(b, sig)
@@ -964,7 +1008,8 @@ local function Assign()
             b:Hide()
         end
     end
-    Frames.cols, Frames.rows = math.max(cols, 1), math.max(rows, 1)
+    Frames.blocks, Frames.groups = blocks, groups
+    ShowHandles()
     Remap()
     KH:Fire("FRAMES_LAID_OUT")
 end
@@ -976,15 +1021,17 @@ end
 local function ApplyLayout()
     if not anchor then return end
     local f = S().frames
-    anchor:ClearAllPoints()
-    anchor:SetPoint(f.point, UIParent, f.point, f.x, f.y)
-    anchor:SetScale(f.scale)
-    anchor.handle:SetShown(not f.locked and f.enabled)
+    for k, a in ipairs(anchors) do
+        local point, x, y = Frames.BlockPosition(k)
+        a:ClearAllPoints()
+        a:SetPoint(point, UIParent, point, x, y)
+        a:SetScale(f.scale)
+    end
     Assign()
 end
 
-function Frames.Anchor()
-    return anchor
+function Frames.Anchor(block)
+    return anchors[block or 1]
 end
 
 function Frames.ApplyLayout()
@@ -996,21 +1043,20 @@ function Frames.SetEditing(on)
     KH:OutOfCombat("layout", ApplyLayout)
 end
 
-local function SavePosition()
-    local f = S().frames
-    local point, _, _, x, y = anchor:GetPoint(1)
-    f.point, f.x, f.y = point or "TOPLEFT", KH.Round(x or 0), KH.Round(y or 0)
+function Frames.SavePosition(block)
+    local point, _, _, x, y = anchors[block]:GetPoint(1)
+    Frames.SetBlockPosition(block, point or "TOPLEFT", KH.Round(x or 0), KH.Round(y or 0))
 end
 
-local function Build()
-    anchor = CreateFrame("Frame", "KorkronHealHelperAnchor", UIParent)
-    anchor:SetSize(10, 10)
-    anchor:SetMovable(true)
-    anchor:SetClampedToScreen(true)
+local function NewAnchor(block)
+    local a = CreateFrame("Frame", block == 1 and "KorkronHealHelperAnchor" or nil, UIParent)
+    a:SetSize(10, 10)
+    a:SetMovable(true)
+    a:SetClampedToScreen(true)
 
-    local handle = CreateFrame("Button", nil, anchor)
+    local handle = CreateFrame("Button", nil, a)
     handle:SetSize(112, 16)
-    handle:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, 2)
+    handle:SetPoint("BOTTOMLEFT", a, "TOPLEFT", 0, 2)
     handle.bg = handle:CreateTexture(nil, "BACKGROUND")
     handle.bg:SetAllPoints()
     handle.bg:SetColorTexture(0.77, 0.12, 0.23, 0.8)
@@ -1019,19 +1065,21 @@ local function Build()
     handle.text:SetText("Kor'kron Heal - drag")
     handle:RegisterForDrag("LeftButton")
     handle:SetScript("OnDragStart", function()
-        if not InCombatLockdown() then anchor:StartMoving() end
+        if not InCombatLockdown() then a:StartMoving() end
     end)
-    handle:SetScript("OnDragStop", function()
-        anchor:StopMovingOrSizing()
-        KH.Safe(SavePosition)
-    end)
-    Frames.SavePosition = SavePosition
+    handle:SetScript("OnDragStop", function() KH.Safe(KH.UI.Edit.Drop, block) end)
     handle:SetScript("OnEnter", function(self)
-        KH.UI.Tip(self, "Kor'kron Heal Helper", "Drag to move the healer frames. Lock them in /khh (Settings) or with /khh lock.")
+        KH.UI.Tip(self, "Kor'kron Heal Helper", "Drag to move these healer frames. Drop them on other healer frames to join them. "
+            .. "Lock them in /khh (Settings) or with /khh lock.")
     end)
     handle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    anchor.handle = handle
+    a.handle = handle
+    return a
+end
 
+local function Build()
+    for k = 1, MAX_BLOCKS do anchors[k] = NewAnchor(k) end
+    anchor = anchors[1]
     for i = 1, MAX_BUTTONS do Frames.buttons[i] = CreateButton(i) end
     ApplyLayout()
 end
@@ -1060,13 +1108,15 @@ end
 
 function Frames.SetLocked(locked)
     S().frames.locked = locked
-    if anchor then anchor.handle:SetShown(not locked and S().frames.enabled) end
+    if anchor then ShowHandles() end
 end
 
 function Frames.ResetPosition()
     local d = KH.DB.Defaults().frames
     local f = S().frames
     f.point, f.x, f.y = d.point, d.x, d.y
+    wipe(f.blockOf)
+    wipe(f.blockPos)
     KH:OutOfCombat("layout", ApplyLayout)
 end
 

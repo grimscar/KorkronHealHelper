@@ -14,6 +14,8 @@ local DEFAULTS = {
         enabled = true,
         locked = false,
         point = "TOPLEFT", x = 260, y = -180,
+        blockOf = {},
+        blockPos = {},
         width = 112, height = 44,
         scale = 1,
         spacingX = 4, spacingY = 3,

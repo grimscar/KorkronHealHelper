@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- **Move raid groups on their own or together.** In edit mode (`/khh edit`), each raid group has a gold **Group** tab. Drag a tab away to pull that group out and place it anywhere. Drop it on other frames and it snaps back in, lined up with them in group order. Groups that are together move together, so groups 1-3 can sit in one place and 4-6 in another: drag group 4 out, then drop 5 and 6 onto it. Each block of groups gets its own red drag bar while the frames are unlocked.
+- **Magnetic edges.** Drop a block of groups close to another one and it lines up neatly beside it or under it, with the usual gap between frames. It still moves on its own; drop it right on top of the other block to join them.
+- **Raid preview** in edit mode fills all 8 groups with stand-in frames, so you can arrange a raid layout without being in one. **Join all groups** puts every group back in one block, where group 1 is. `/khh reset` also puts them back together.
+- Nothing changes until you move a group. A party counts as group 1, so it shows wherever group 1's block is. Frames are only moved out of combat; the game doesn't allow it during a fight.
+
 ## 0.10.1
 
 - **Fixed: the click menu could run off the bottom of the screen.** On the Clicks tab, a long list of spells and ranks (Priests and Druids with many ranks) went past the bottom of the screen, so the last choices (cures, Target them, Open their menu, Nothing) couldn't be picked. The menu now stops at the height of your screen and scrolls with the mouse wheel or its scroll bar.

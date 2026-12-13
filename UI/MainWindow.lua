@@ -417,7 +417,8 @@ local function BuildLayout(panel)
     panel.cycles = cycles
 
     local editBtn = UI.Button(panel, "Edit mode (drag to resize)", 200, function() UI.Edit.Toggle() end,
-        "Shows a box over the frames: drag its edges or corners to resize, the middle to move. Out of combat only.")
+        "Shows a box over the frames: drag its edges or corners to resize, the middle to move. "
+            .. "In a raid, drag a group's tab to move that group on its own, or onto other frames to join them. Out of combat only.")
     editBtn:SetPoint("TOPLEFT", 340, cy - 12)
     local rolesHead = UI.Text(panel, "KorkronHealHelperFontNormalSmall")
     rolesHead:SetPoint("TOPLEFT", 340, cy - 52)
